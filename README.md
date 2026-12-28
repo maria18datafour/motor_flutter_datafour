@@ -5,7 +5,10 @@ Motor común de las apps Flutter de DataFour (IQ Data Services, HatoGan y las qu
 - Configuración de la instancia (`MotorConfig`): dirección, dominio, id y versión de la app, canal, token de instancia.
 - Cliente HTTP único (`ClienteApi`): cabeceras, **firma de cada petición**, `Idempotency-Key`, errores (`ApiError`), 401 y 426.
 - Sesión (`Sesion`): token y secreto de firma en el almacén seguro, restaurar, salir.
-- Acceso sin pantalla (`ControladorAcceso`): métodos por canal según el servidor, contraseña, código al correo, segundo factor.
+- Acceso (`ControladorAcceso`, sin pantalla): métodos por canal según el servidor, contraseña, código al correo, celular, Google,
+  Microsoft, huella o rostro, segundo factor, autorizar otro equipo por QR y «Aprobar en la app».
+- Seguridad del perfil (`PerfilSeguridad`): sesiones, contraseña, vincular proveedores, huellas, equipos, verificar contacto.
+- Pantalla de acceso por defecto (`PantallaAcceso` + `MarcaApp`) y diálogos comunes. Una app con su propio diseño usa solo `motor.acceso`.
 
 **No** trae nada de negocio (casos, fincas, sincronización, membresías…): eso vive en cada app.
 Plan y decisiones: `.specs/motor-flutter-datafour.md` en el repo DataFour.
@@ -19,7 +22,7 @@ dependencies:
   datafour_motor:
     git:
       url: https://github.com/maria18datafour/motor_flutter_datafour.git
-      ref: v0.1.0
+      ref: v0.2.0
 ```
 
 ```dart
@@ -37,6 +40,17 @@ Compilar (todas las apps usan los mismos nombres):
 flutter build apk --dart-define=API_URL=https://empresa.datafour.co --dart-define=INSTANCIA_TOKEN=ti_…
 flutter run --dart-define=API_URL=http://10.0.2.2 --dart-define=API_DOMINIO=datafour.local    # emulador contra el PC
 ```
+
+## Lo que cada app Android necesita
+
+El motor trae los complementos de huella, cámara y Microsoft aunque la app no los use, así que toda app debe tener:
+
+- `android/app/build.gradle.kts`, en `defaultConfig`: `manifestPlaceholders["appAuthRedirectScheme"] = "co.datafour.<app>.auth"` (sin esto
+  no compila). Si ofrece Microsoft, `MotorConfig(redirectMicrosoft: 'co.datafour.<app>.auth://oauth')` y la misma URI en Azure.
+- `MainActivity` heredando de `FlutterFragmentActivity` (huella).
+- Permisos `INTERNET`, `USE_BIOMETRIC` y `CAMERA` en el `AndroidManifest.xml`.
+
+Ver `example/` (compila con `flutter build apk --debug --dart-define=API_URL=http://10.0.2.2 --dart-define=API_DOMINIO=datafour.local`).
 
 ## Firma
 

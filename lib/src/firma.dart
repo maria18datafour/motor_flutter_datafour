@@ -31,3 +31,6 @@ Map<String, String> cabecerasFirma(String secreto, String metodo, Uri uri, List<
     'X-Firma': firmar(secreto, metodo, rutaYConsultaDe(uri), tiempo, nonce, cuerpo),
   };
 }
+
+/// 64 caracteres hexadecimales al azar: id de una instalación de la app.
+String nuevoIdInstalacion() => List.generate(32, (_) => _azar.nextInt(256).toRadixString(16).padLeft(2, '0')).join();

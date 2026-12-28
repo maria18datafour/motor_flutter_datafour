@@ -4,9 +4,14 @@ library;
 
 export 'src/acceso.dart';
 export 'src/almacen.dart';
+export 'src/biometria.dart';
 export 'src/cliente.dart';
 export 'src/config.dart';
 export 'src/errores.dart';
 export 'src/firma.dart' show firmar, rutaYConsultaDe;
-export 'src/sesion.dart';
 export 'src/motor.dart';
+export 'src/perfil_seguridad.dart';
+export 'src/sesion.dart';
+export 'src/social.dart';
+export 'src/ui/dialogos.dart';
+export 'src/ui/pantalla_acceso.dart';

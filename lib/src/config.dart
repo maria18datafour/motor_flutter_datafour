@@ -10,6 +10,7 @@ class MotorConfig {
     this.dominio = '',
     this.tokenApp = '',
     this.canal = Canal.movil,
+    this.redirectMicrosoft = '',
     this.espera = const Duration(seconds: 20),
     this.esperaArchivos = const Duration(seconds: 90),
   });
@@ -18,10 +19,11 @@ class MotorConfig {
   ///
   ///     flutter build apk --dart-define=API_URL=https://empresa.datafour.co --dart-define=INSTANCIA_TOKEN=ti_…
   ///     flutter run --dart-define=API_URL=http://10.0.2.2 --dart-define=API_DOMINIO=datafour.local   (emulador contra el PC)
-  factory MotorConfig.entorno({required String appId, required String version, Canal canal = Canal.movil}) => MotorConfig(
+  factory MotorConfig.entorno({required String appId, required String version, Canal canal = Canal.movil, String redirectMicrosoft = ''}) => MotorConfig(
         appId: appId,
         version: version,
         canal: canal,
+        redirectMicrosoft: redirectMicrosoft,
         url: const String.fromEnvironment('API_URL'),
         dominio: const String.fromEnvironment('API_DOMINIO'),
         tokenApp: const String.fromEnvironment('INSTANCIA_TOKEN'),
@@ -43,6 +45,10 @@ class MotorConfig {
   final String tokenApp;
 
   final Canal canal;
+
+  /// A dónde vuelve Microsoft después de entrar (`co.datafour.<app>.auth://oauth`). El esquema va en `appAuthRedirectScheme` del
+  /// `android/app/build.gradle.kts` de la app y se registra igual en Azure. Vacío: la app no ofrece Microsoft.
+  final String redirectMicrosoft;
   final Duration espera;
   final Duration esperaArchivos;
 
