@@ -116,6 +116,17 @@ class Sesion extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Una sesión de antes del motor (la app la tenía guardada a su modo): se adopta sin secreto de firma, para no sacar a nadie al
+  /// actualizar la app. Cuando el servidor exija la firma, esa sesión recibe 401 y la persona vuelve a entrar.
+  Future<void> adoptar(String token, {Map<String, dynamic> usuario = const {}}) async {
+    cliente.token = token;
+    cliente.secreto = null;
+    this.usuario = Usuario(usuario);
+    await almacen.escribir(_claveToken, token);
+    await almacen.escribir(_claveUsuario, jsonEncode(usuario));
+    notifyListeners();
+  }
+
   /// Cierra la sesión en el servidor (revoca el token) y en el equipo. Sin señal, el equipo la cierra igual.
   Future<void> salir() async {
     try {

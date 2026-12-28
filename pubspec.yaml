@@ -1,6 +1,6 @@
 name: datafour_motor
-description: "Motor común de las apps de DataFour: acceso configurable desde el servidor, sesión y peticiones firmadas."
-version: 0.2.0
+description: "Motor comÃºn de las apps de DataFour: acceso configurable desde el servidor, sesiÃ³n y peticiones firmadas."
+version: 0.3.0
 publish_to: 'none'
 
 environment:

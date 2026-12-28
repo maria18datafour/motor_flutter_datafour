@@ -22,7 +22,7 @@ dependencies:
   datafour_motor:
     git:
       url: https://github.com/maria18datafour/motor_flutter_datafour.git
-      ref: v0.2.0
+      ref: v0.3.0
 ```
 
 ```dart
@@ -32,6 +32,8 @@ final motor = Motor(MotorConfig.entorno(appId: 'hatogan', version: '1.2.0'), pas
 await motor.sesion.restaurar();
 motor.cliente.cabecerasExtra['X-Cuenta'] = '12'; // cabeceras propias de la app
 final animales = await motor.cliente.get('/ganaderia/recursos/animales');
+// Un cliente que la app ya tenía: se le pasa el http.Client firmado y queda firmado sin reescribirlo.
+final sync = MiServicioSync(motor.cliente.firmado);
 ```
 
 Compilar (todas las apps usan los mismos nombres):

@@ -1,5 +1,10 @@
 # Cambios
 
+## 0.3.0
+- `ClienteApi.firmado`: un `http.Client` que pone cabeceras y firma; los clientes de negocio de cada app lo usan sin reescribirse.
+- `Sesion.adoptar(token)`: sesión de antes del motor (sin secreto), para no sacar a nadie al actualizar.
+- `Biometria.dispositivo()`.
+
 ## 0.2.0
 - Acceso: celular y código, Google y Microsoft (`entrarConProveedor`), huella o rostro (entrar, activar, quitar; se olvida si entra otra
   persona), autorizar otro equipo con su QR y «Aprobar en la app».

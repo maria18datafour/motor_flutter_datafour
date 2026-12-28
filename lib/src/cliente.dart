@@ -35,6 +35,11 @@ class ClienteApi {
 
   final Map<String, String> cabecerasExtra = {};
 
+  /// Un `http.Client` que pone las mismas cabeceras y la firma a todo lo que envía. Sirve para los clientes de negocio que ya existen
+  /// en cada app (sincronización, módulos): se les pasa este en lugar de `http.Client()` y quedan firmados sin reescribirlos.
+  /// No interpreta respuestas: cada uno sigue leyendo sus códigos. Sin respuesta lanza [ApiError] con `red: true`.
+  late final http.Client firmado = _ClienteFirmado(this);
+
   Future<dynamic> get(String ruta, {Map<String, String>? consulta}) => _json('GET', ruta, consulta: consulta);
   Future<dynamic> post(String ruta, {Object? cuerpo, String? llave}) => _json('POST', ruta, cuerpo: cuerpo, llave: llave);
   Future<dynamic> put(String ruta, {Object? cuerpo, String? llave}) => _json('PUT', ruta, cuerpo: cuerpo, llave: llave);
@@ -114,4 +119,12 @@ class ClienteApi {
     if (error.appDesactualizada) alAppDesactualizada?.call('${error.datos['version_minima'] ?? ''}');
     throw error;
   }
+}
+
+class _ClienteFirmado extends http.BaseClient {
+  _ClienteFirmado(this._api);
+  final ClienteApi _api;
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) => _api._enviarStream(request, espera: const Duration(minutes: 5));
 }

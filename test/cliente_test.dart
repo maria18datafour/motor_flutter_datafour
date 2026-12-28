@@ -79,6 +79,21 @@ void main() {
     expect(motor.sesion.autenticada, isFalse);
   });
 
+  test('el http.Client firmado firma lo que mandan los clientes de negocio de la app', () async {
+    late http.BaseRequest vista;
+    final motor = Motor(_config, almacen: AlmacenMemoria(), cliente: MockClient((r) async {
+      vista = r;
+      return http.Response('{}', 200);
+    }));
+    motor.cliente
+      ..token = 't'
+      ..secreto = 's';
+    await motor.cliente.firmado.post(Uri.parse('http://10.0.2.2/api/v1/ganaderia/sync/push?x=1'), body: '{"a":1}');
+    final r = vista as http.Request;
+    expect(r.headers['X-Firma'], firmar('s', 'POST', '/api/v1/ganaderia/sync/push?x=1', r.headers['X-Firma-Tiempo']!, r.headers['X-Firma-Nonce']!, r.bodyBytes));
+    expect(r.headers['Authorization'], 'Bearer t');
+  });
+
   test('sin red: ApiError con red=true', () async {
     final motor = Motor(_config, almacen: AlmacenMemoria(), cliente: MockClient((_) async => throw Exception('sin señal')));
     await expectLater(motor.cliente.get('/x'), throwsA(isA<ApiError>().having((e) => e.red, 'red', isTrue)));

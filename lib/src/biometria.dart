@@ -38,6 +38,9 @@ class Biometria {
     return d == null || l == null ? null : (dispositivo: d, llave: l);
   }
 
+  /// El id de este equipo en el servidor (para marcar «este equipo» en la lista de huellas del perfil).
+  Future<String?> dispositivo() => almacen.leer(_dispositivo);
+
   /// De quién es la huella activada (id del usuario), para no dejar entrar a otra persona con ella.
   Future<String?> usuario() => almacen.leer(_usuario);
 
