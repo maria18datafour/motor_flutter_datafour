@@ -1,0 +1,50 @@
+# datafour_motor
+
+Motor común de las apps Flutter de DataFour (IQ Data Services, HatoGan y las que vengan). Trae **solo** lo común:
+
+- Configuración de la instancia (`MotorConfig`): dirección, dominio, id y versión de la app, canal, token de instancia.
+- Cliente HTTP único (`ClienteApi`): cabeceras, **firma de cada petición**, `Idempotency-Key`, errores (`ApiError`), 401 y 426.
+- Sesión (`Sesion`): token y secreto de firma en el almacén seguro, restaurar, salir.
+- Acceso sin pantalla (`ControladorAcceso`): métodos por canal según el servidor, contraseña, código al correo, segundo factor.
+
+**No** trae nada de negocio (casos, fincas, sincronización, membresías…): eso vive en cada app.
+Plan y decisiones: `.specs/motor-flutter-datafour.md` en el repo DataFour.
+
+## Usarlo en una app
+
+El repo es privado: el equipo que compila necesita acceso de lectura a GitHub (credencial de git o llave SSH).
+
+```yaml
+dependencies:
+  datafour_motor:
+    git:
+      url: https://github.com/maria18datafour/motor_flutter_datafour.git
+      ref: v0.1.0
+```
+
+```dart
+final motor = Motor(MotorConfig.entorno(appId: 'hatogan', version: '1.2.0'), pasos: [
+  (s) async { /* lo de la app después de entrar: términos, cuenta, roles… */ },
+]);
+await motor.sesion.restaurar();
+motor.cliente.cabecerasExtra['X-Cuenta'] = '12'; // cabeceras propias de la app
+final animales = await motor.cliente.get('/ganaderia/recursos/animales');
+```
+
+Compilar (todas las apps usan los mismos nombres):
+
+```
+flutter build apk --dart-define=API_URL=https://empresa.datafour.co --dart-define=INSTANCIA_TOKEN=ti_…
+flutter run --dart-define=API_URL=http://10.0.2.2 --dart-define=API_DOMINIO=datafour.local    # emulador contra el PC
+```
+
+## Firma
+
+El login devuelve `secreto_firma` (una vez). Cada petición con sesión lleva `X-Firma-Tiempo`, `X-Firma-Nonce` y
+`X-Firma = hex(HMAC-SHA256(secreto, MÉTODO\nRUTA?CONSULTA\ntiempo\nnonce\nhex(sha256(cuerpo))))`. En multipart se firma el cuerpo vacío.
+El servidor (`FirmaApp` en DataFour) la exige según `API_FIRMA_MODO`. Los vectores de `test/firma_test.dart` son los mismos de
+`tests/Unit/FirmaAppTest.php` en DataFour: si cambian en un lado, hay que cambiarlos en el otro.
+
+## Versiones
+
+Etiquetas `vMAYOR.MENOR.PARCHE`. Cada app fija una en su `pubspec.yaml`; cambiar de versión es un cambio consciente. Ver `CHANGELOG.md`.
