@@ -36,12 +36,39 @@ final animales = await motor.cliente.get('/ganaderia/recursos/animales');
 final sync = MiServicioSync(motor.cliente.firmado);
 ```
 
-Compilar (todas las apps usan los mismos nombres):
+## Compilar las apps
+
+Todas las apps que usan el motor se compilan igual. El PC que compila necesita Flutter, el SDK de Android y acceso de lectura a este
+repo en GitHub (credencial de git o llave SSH); sin eso `flutter pub get` no baja el motor.
+
+| Valor (`--dart-define`) | Para qué | Obligatorio |
+|---|---|---|
+| `API_URL` | Dirección del servidor de la empresa (`https://empresa.datafour.co`) | Sí |
+| `API_DOMINIO` | Dominio de la empresa cuando `API_URL` no lo trae (emulador o IP) | Solo en local |
+| `INSTANCIA_TOKEN` | Token de instancia (`php artisan api:token-instancia` en el servidor) | Si la empresa lo exige |
+
+Desde la carpeta de la app:
 
 ```
-flutter build apk --dart-define=API_URL=https://empresa.datafour.co --dart-define=INSTANCIA_TOKEN=ti_…
-flutter run --dart-define=API_URL=http://10.0.2.2 --dart-define=API_DOMINIO=datafour.local    # emulador contra el PC
+flutter pub get
+
+# APK para teléfonos (producción)
+flutter build apk --release --dart-define=API_URL=https://empresa.datafour.co --dart-define=INSTANCIA_TOKEN=ti_...
+#   → build/app/outputs/flutter-apk/app-release.apk
+
+# Emulador de Android contra el PC (10.0.2.2 es el PC visto desde el emulador)
+flutter run --dart-define=API_URL=http://10.0.2.2 --dart-define=API_DOMINIO=datafour.local
 ```
+
+Por app:
+
+| App | Repo y rama | Diferencia |
+|---|---|---|
+| HatoGan | `hatogan_app`, `feature/motor-flutter` | también acepta `HATOGAN_URL` / `HATOGAN_DOMINIO` (nombres de antes) |
+| IQ Data Services | `iq_data_services_app`, `feature/motor-flutter` | usa `API_HOST` en lugar de `API_DOMINIO` |
+| Ejemplo del motor | `example/` de este repo | `flutter build apk --debug --dart-define=API_URL=http://10.0.2.2 --dart-define=API_DOMINIO=datafour.local` |
+
+Para actualizar el motor en una app: cambiar `ref:` en su `pubspec.yaml` (p. ej. `v0.3.0` → `v0.4.0`), `flutter pub get` y volver a compilar.
 
 ## Lo que cada app Android necesita
 
