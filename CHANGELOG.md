@@ -1,5 +1,10 @@
 # Cambios
 
+## 0.4.0
+- `PantallaAcceso` con diseño nuevo: portada arriba (`MarcaApp.cabecera`, o un degradado del color de la app con logo y nombre),
+  tarjeta redondeada con campos tipo píldora y botón «Entrar» oscuro; las otras formas de entrar encendidas (código, celular, huella,
+  Google, Microsoft) van como círculos bajo «o». La API no cambia.
+
 ## 0.3.0
 - `ClienteApi.firmado`: un `http.Client` que pone cabeceras y firma; los clientes de negocio de cada app lo usan sin reescribirse.
 - `Sesion.adoptar(token)`: sesión de antes del motor (sin secreto), para no sacar a nadie al actualizar.

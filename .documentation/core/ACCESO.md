@@ -93,8 +93,8 @@ Sin eso, `idTokenDe` lanza `ApiError(codigo: 'metodo_desactivado')`.
 
 | Pieza | Qué hace |
 |---|---|
-| `PantallaAcceso(motor:, marca:, aviso:, alOlvido:, alEntrar:)` | Muestra **solo** lo encendido en el servidor y resuelve el segundo factor. No navega: la app escucha `motor.sesion` |
-| `MarcaApp(nombre:, subtitulo:, logo:, cabecera:)` | Lo que cambia entre apps. Los colores salen del `Theme` de la app |
+| `PantallaAcceso(motor:, marca:, aviso:, alOlvido:, alEntrar:)` | Portada arriba y tarjeta redondeada con el formulario. Muestra **solo** lo encendido en el servidor (las otras formas de entrar, como círculos bajo «o») y resuelve el segundo factor. No navega: la app escucha `motor.sesion` |
+| `MarcaApp(nombre:, subtitulo:, logo:, cabecera:)` | Lo que cambia entre apps (ver abajo). Los colores salen del `Theme` de la app |
 | `pedirSegundoFactor(context, acceso, sf)` | Diálogo de verificación en dos pasos |
 | `ofrecerHuella(context, motor, nombreEquipo:)` | Tras entrar, ofrece activar la huella una vez; si dice que no, no vuelve a preguntar en ese equipo |
 | `autorizarEquipo(context, motor)` | Cámara + aprobar el QR de otro equipo |
@@ -104,6 +104,18 @@ Sin eso, `idTokenDe` lanza `ApiError(codigo: 'metodo_desactivado')`.
 
 `aviso` muestra un mensaje arriba del formulario (sesión vencida, app desactualizada). `alOlvido` muestra «¿Olvidaste tu contraseña?».
 `alEntrar` corre tras entrar con un método que no es la huella (p. ej. para `ofrecerHuella`).
+
+Diseño de `PantallaAcceso` (desde v0.4.0):
+
+| Parte | De dónde sale |
+|---|---|
+| Portada (~40 % de la pantalla, detrás de la barra de estado con iconos blancos) | `cabecera` de la app: `Image.asset('assets/portada.png', fit: BoxFit.cover)`. Sin ella: degradado del color primario con `logo` (en un círculo blanco) y `nombre` |
+| «Iniciar sesión» y el texto de abajo | `subtitulo`; vacío: «Hola. Ingresa a tu cuenta de `nombre`.» |
+| Campos | Píldoras rellenas (`surfaceContainerHigh`), borde del color primario al escribir |
+| Botón «Entrar» | Píldora oscura (`inverseSurface`: negro en tema claro) |
+| Círculos bajo «o» | Contraseña, Código, Celular, Huella, Google, Microsoft: solo los encendidos y distintos del modo actual. Los logos de Google y Microsoft van dibujados (sin imágenes) |
+
+No hay botón de registrarse: ni el motor ni la API tienen registro (las cuentas las crea la empresa).
 
 ## Modo sin pantalla
 
