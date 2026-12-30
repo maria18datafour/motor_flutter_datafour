@@ -6,11 +6,11 @@ Repo `maria18datafour/hatogan_app`, rama `feature/motor-flutter`. Motor fijado e
 
 | Tema | En HatoGan |
 |---|---|
-| Configuración | `MotorConfig(appId: 'hatogan', version: versionApp, url:, dominio:, tokenApp:)` armado a mano en `lib/main.dart` |
+| Configuración | `MotorConfig(appId: 'hatogan', version: versionApp, url:, dominio:, tokenApp:, redirectMicrosoft:)` armado a mano en `lib/main.dart` |
 | Versión (`X-App-Version`) | `versionApp` en `lib/main.dart` (hoy `1.0.0`). Subirla al publicar si el servidor exige una mínima (`hatogan:x.y.z`) |
-| Pantalla de acceso | La suya (`pantalla_login.dart`), que llama a `motor.acceso`: contraseña, celular y código, huella o rostro |
+| Pantalla de acceso | La suya (`pantalla_login.dart`), que llama a `motor.acceso`. Muestra solo lo encendido en el servidor: contraseña, código al correo, celular y código, huella o rostro, Google y Microsoft. Si la contraseña está apagada, abre con la primera forma encendida |
 | Segundo factor, QR, «Aprobar en la app» | Diálogos del motor: `pedirSegundoFactor`, `autorizarEquipo`, `revisarAprobaciones` |
-| Google, Microsoft, código al correo | No los ofrece (sin `redirectMicrosoft`) |
+| Google y Microsoft | `motor.acceso.entrarConProveedor`. Redirect `com.datafour.hatogan.auth://oauth` (registrarlo en Azure); Google necesita la app Android (paquete + SHA-1) en el mismo proyecto de Google Cloud que el `client_id` |
 | Clientes de negocio | `AccesoApi`, `ApiGanaderia` y la sincronización reciben `motor.cliente.firmado`: todo va firmado |
 | Cabecera propia | `X-Cuenta` (la cuenta activa) |
 | Sesión vencida | Escucha `motor.sesion` y, si se cierra con sesión abierta, vuelve al login |

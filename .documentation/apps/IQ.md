@@ -4,7 +4,8 @@ Repo `maria18datafour/iq_data_services_app`, rama `feature/motor-flutter`. Motor
 
 ## Cómo usa el motor
 
-IQ usa **solo el cliente** del motor (`ClienteApi`), no el `Motor` completo: su entrada y su sesión siguen siendo propias.
+IQ usa **el cliente** del motor (`ClienteApi`) y el diálogo del segundo factor, no el `Motor` completo: su entrada y su sesión siguen siendo propias,
+porque sus pruebas de pantalla (`test/ui_test.dart`) reemplazan los métodos de entrar de `Api`.
 
 | Tema | En IQ |
 |---|---|
@@ -13,6 +14,8 @@ IQ usa **solo el cliente** del motor (`ClienteApi`), no el `Motor` completo: su 
 | Peticiones | Todo el HTTP sale por `motor.firmado`: va firmado |
 | Token y secreto | Los guarda su `Sesion` (`lib/core/sesion.dart`), incluido `secreto_firma` |
 | Google y Microsoft | `Social`/`SocialReal` del motor (`lib/core/social.dart` los reexporta). Redirect `co.datafour.mesainteligente.auth://oauth` |
+| Formas de entrar | `login_page.dart` lee `GET /auth/metodos` con `MetodosAcceso.desdeJson` y muestra solo lo encendido: código al correo (abre con él), contraseña (respaldo), celular y código, Google y Microsoft. Sin respuesta del servidor: solo contraseña |
+| Segundo factor | Su `Sesion` lanza `SegundoFactorRequerido`; la pantalla abre `pedirSegundoFactor` del motor con `_SegundoFactorIq`, que envía y verifica por la `Api` de IQ |
 | `appAuthRedirectScheme` | `co.datafour.mesainteligente.auth` |
 | Dominio en local | `API_HOST` (no `API_DOMINIO`) |
 
@@ -47,7 +50,7 @@ flutter run -d emulator-5554 --dart-define=API_URL=http://10.0.2.2 --dart-define
 
 ## Pendiente
 
-- **Segundo factor:** IQ todavía no lo maneja. Su entrada sigue propia porque sus pruebas de pantalla (`test/ui_test.dart`) reemplazan los
-  métodos de entrar de `Api`. Siguiente paso: pasar la entrada a `ControladorAcceso` (ver [../core/ACCESO.md](../core/ACCESO.md)).
+- **Huella o rostro:** IQ no la ofrece aunque esté encendida. Necesita `FlutterFragmentActivity`, el permiso `USE_BIOMETRIC` y guardar la llave
+  con la `Biometria` del motor (hoy su `Sesion` borra todo el almacén al salir).
 - El `.exe` de Windows no se ha compilado después del cambio al motor.
 - La **PWA de Mesa Inteligente** (en DataFour) firma por su cuenta con WebCrypto (ver [../core/FIRMA.md](../core/FIRMA.md#otros-clientes-que-firman-igual)).
